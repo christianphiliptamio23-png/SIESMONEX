@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEISMONEX | Seismic Monitoring</title>
+<script>try{
+    document.documentElement.dataset.theme=localStorage.getItem('seismonex.theme')||'dark'
+
+}
+catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<main id="login" class="login" hidden><form id="loginForm" class="login-card">
+<div class="brand"><span class="brand-mark">∿</span><span>SEISMONEX<small>DETECT · ALERT · RESPOND</small></span></div>
+<h1>Welcome back</h1><p class="muted">Sign in to access seismic monitoring.</p>
+<label>Email address<input id="email" type="email" required autocomplete="username"></label>
+<label>Password<span class="password"><input id="password" type="password" required autocomplete="current-password"><button type="button" id="showPassword">Show</button></span></label>
+<button class="btn primary" type="submit">Sign in <span>→</span></button><p id="loginErr" class="err"></p><button class="theme-login" id="loginTheme" type="button">Toggle appearance</button>
+</form></main>
+<div id="app" class="shell" hidden>
+<aside class="side">
+<div class="brand"><span class="brand-mark">∿</span><span>SEISMONEX<small>IoT EARTHQUAKE MONITOR</small></span></div>
+<nav>
+<a href="#dashboard"><i>▦</i><span>Dashboard</span></a><a href="#live"><i>⌁</i><span>Sensor data</span></a><a href="#bmkg"><i>◎</i><span>World earthquake update</span></a><a href="#alerts"><i>♧</i><span>Safety guide</span><b id="alertBadge" hidden>0</b></a><a href="#history"><i>◷</i><span>Event history</span></a><a href="#contacts"><i>♙</i><span>Emergency contacts</span></a><a href="#settings"><i>⚙</i><span>Settings</span></a>
+</nav>
+<div class="side-bottom"><div class="connection"><span class="dot" id="connectionDot"></span><div><b id="connectionStatus">Waiting for device</b><small>ESP32 connection</small></div></div><div class="powered">◈ <span>Connected with Firebase</span></div></div>
+</aside>
+<div class="main">
+<header class="top"><div><h1 id="title">Dashboard</h1><p id="sub" class="muted">Live sensor readings and earthquake reports</p></div><div class="actions"><div class="time-chip"><span>◷</span><span id="clock">—</span></div><button id="themeToggle" class="circle-btn" title="Toggle theme">☼</button><button id="logout" class="user-btn" title="Sign out">↗</button></div></header>
+<div id="banner" class="banner" hidden></div>
+<section id="dashboard" class="page">
+<div class="hero" id="band" data-sev="wait"><div class="shield">✓</div><div><span class="eyebrow">SEISMONEX SENSOR ASSESSMENT</span><h2 id="bandWord">WAITING FOR DATA</h2><p id="bandText">The system has not received sensor information yet.</p></div><div class="hero-wave">∿ ∿ ∿</div></div>
+<div class="status-grid">
+<article class="status-card"><i>◉</i><span>ESP32 status</span><b id="cEsp" data-s="wait">Waiting</b></article>
+<article class="status-card"><i>⌁</i><span>Sensor node</span><b id="cMpu" data-s="wait">Waiting</b></article>
+<article class="status-card"><i>⌖</i><span>Installation</span><b id="cLocation" class="plain">Not configured</b></article>
+<article class="status-card"><i>◷</i><span>Last sensor update</span><b id="cTime" class="plain">—</b></article>
+</div>
+<div class="sensor-cards">
+<article class="sensor-card piezo"><div class="sensor-head"><span class="sensor-icon">∿</span><div><b>Piezoelectric</b><small>Vibration signal · raw reading</small></div><span class="sensor-pill" id="piezoBadge">WAITING</span></div><div class="sensor-value"><strong id="piezoValue">—</strong><span>Value</span></div><div class="sensor-meta"><span>Peak <b id="piezoPeak">—</b></span><span>Status <b id="piezoStatus">Waiting</b></span></div></article>
+<article class="sensor-card mpu"><div class="sensor-head"><span class="sensor-icon">✣</span><div><b>MPU6050</b><small>3-axis accelerometer · movement</small></div><span class="sensor-pill" id="mpuBadge">WAITING</span></div><div class="sensor-value"><strong id="mpuDynamic">—</strong><span>Dynamic acceleration</span></div><div class="sensor-meta"><span>Resultant <b id="mpuTotal">—</b></span><span>Unit <b>g</b></span></div><div class="axis-mini"><span>X <b id="axisX">—</b></span><span>Y <b id="axisY">—</b></span><span>Z <b id="axisZ">—</b></span></div></article>
+<article class="sensor-card sw"><div class="sensor-head"><span class="sensor-icon">◉</span><div><b>SW-420</b><small>Digital vibration switch</small></div><span class="sensor-pill" id="swBadge">WAITING</span></div><div class="sensor-value"><strong id="swValue">—</strong><span>Digital output</span></div><div class="sensor-meta"><span>Detection <b id="swStatus">Waiting</b></span><span>Logic <b id="swLogic">—</b></span></div></article>
+</div>
+<div class="dash-grid">
+<article class="card"><div class="card-head"><div><h3>Vibration & acceleration</h3><p class="muted small">Live sensor trends · recent samples</p></div><span class="live-tag"><i></i> LIVE</span></div><div class="chart"><canvas id="chartMotion"></canvas></div><div class="chart-legend"><span><i class="lg-piezo"></i>Piezo raw</span><span><i class="lg-mpu"></i>Dynamic acceleration (g)</span></div></article>
+<article class="card"><div class="card-head"><div><h3>Sensor decision</h3><p class="muted small">Each input is evaluated independently</p></div></div><div class="decision-list"><div><span class="decision-dot" id="decisionPiezoDot"></span><span>Piezo signal</span><b id="decisionPiezo">Waiting</b></div><div><span class="decision-dot" id="decisionMpuDot"></span><span>MPU6050 movement</span><b id="decisionMpu">Waiting</b></div><div><span class="decision-dot" id="decisionSwDot"></span><span>SW-420 trigger</span><b id="decisionSw">Waiting</b></div></div><div class="overall" id="overallDecision">OVERALL: WAITING</div><p class="muted small disclaimer">Prototype sensor assessment only. Not an official earthquake magnitude or certified early-warning result.</p></article>
+</div>
+<div class="bmkg-preview card"><div class="bmkg-logo">USGS</div><div class="bmkg-preview-text"><b>World Earthquake Update</b><p class="muted small" id="bmkgPreview">Loading external USGS earthquake data…</p></div><a class="btn" href="#bmkg">View updates →</a></div>
+</section>
+<section id="live" class="page" hidden>
+<div class="page-intro"><h2>Sensor data</h2><p class="muted">Raw sensor outputs and calculated movement values from /earthquake.</p></div>
+<div class="card"><div class="card-head"><div><h3>MPU6050 acceleration axes</h3><p class="muted small">X/Y/Z are acceleration components—not earthquake magnitude.</p></div><button id="pause" class="btn">Pause chart</button></div><div class="chart large"><canvas id="chartAxes"></canvas></div></div>
+<div class="reading-grid"><article class="card reading"><span>Dynamic acceleration</span><b id="rAcc">Waiting</b><small>Change from gravity magnitude</small></article><article class="card reading"><span>Vibration level</span><b id="rLvl">Waiting</b><small>Firebase vibrationLevel field</small></article><article class="card reading"><span>Resultant acceleration</span><b id="rTotal">Waiting</b><small>Vector magnitude of X/Y/Z</small></article></div>
+<div class="sensor-grid"><article class="card"><h3>Piezoelectric sensor</h3><b id="piezoLive">Waiting for data</b><p class="muted small">Displays piezoValue, piezoPeak, and piezoStatus from Firebase.</p></article><article class="card"><h3>MPU6050</h3><b id="mpuStatus">Waiting for data</b><p class="muted small">Displays acceleration and X/Y/Z movement.</p></article><article class="card"><h3>SW-420</h3><b id="swLive">Waiting for data</b><p class="muted small">Displays the digital vibration trigger state.</p></article></div>
+</section>
+<section id="bmkg" class="page" hidden>
+<div class="page-intro"><h2>World Earthquake Update</h2><p class="muted">Recent worldwide earthquake information from the external USGS feed.</p></div>
+<div class="bmkg-top card"><div><div class="eyebrow">LATEST USGS EARTHQUAKE REPORT</div><h2 id="bmkgMagnitude">Loading…</h2><p id="bmkgRegion" class="bmkg-region">Fetching external worldwide earthquake data</p><p class="muted small" id="bmkgTime">—</p></div><div class="bmkg-details"><span>Depth <b id="bmkgDepth">—</b></span><span>Coordinates <b id="bmkgCoords">—</b></span><span>Distance <b id="bmkgDistance">Set location</b></span></div></div>
+<div class="card external-feed"><div class="card-head"><div><h3>Recent worldwide earthquakes</h3><p class="muted small" id="usgsSummary">Loading external earthquake data…</p></div><button id="usgsRefresh" class="btn">↻ Refresh</button></div><p class="muted small external-disclaimer">External USGS earthquake data for situational awareness only. This is not a local SEISMONEX sensor reading or alert.</p><div id="usgsList" class="quake-list"><div class="empty">Loading external USGS earthquake data…</div></div><p class="source-note">Source: <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener">USGS Earthquake Hazards Program GeoJSON feed</a> · all earthquakes from the past day.</p></div>
+</section>
+<section id="alerts" class="page" hidden><div class="alert-guide"><div><span class="eyebrow">SAFETY INFORMATION</span><h2>Know what to do</h2><p>Drop, cover, and hold on. Follow instructions from local officials and emergency personnel.</p></div><div class="guide-steps"><b>1. Stay calm</b><b>2. Take cover</b><b>3. Check official updates</b></div></div><div class="card"><div class="card-head"><h3>Active sensor alerts</h3><button id="markRead" class="btn">Acknowledge all</button></div><div id="activeAlerts" class="empty">No active alerts. Monitoring is standing by.</div></div></section>
+<section id="history" class="page" hidden><div class="card"><div class="card-head"><h3>Event history</h3><div class="filters"><input id="eventSearch" placeholder="Search events"><select id="eventFilter"><option value="">All levels</option><option value="warning">Warning</option><option value="critical">Critical</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Event</th><th>Date & time</th><th>Location</th><th>Severity</th><th>Response</th></tr></thead><tbody id="allEvents"></tbody></table></div></div></section>
+<section id="contacts" class="page" hidden><div class="card"><div class="card-head"><h3>Emergency contacts</h3><button id="addContact" class="btn primary">+ Add contact</button></div><div id="contactList" class="contact-list"></div></div></section>
+<section id="settings" class="page" hidden><form id="settingsForm" class="settings">
+<article class="card"><h3>Monitoring preferences</h3><label>Registered sensor location<input id="settingLocation" placeholder="e.g. Danao, Cebu"></label><div class="form-row"><label>Latitude<input id="settingLat" type="number" step="any" min="-90" max="90" placeholder="e.g. 10.52"></label><label>Longitude<input id="settingLon" type="number" step="any" min="-180" max="180" placeholder="e.g. 123.93"></label></div><p class="muted small">Coordinates are optional and used only to calculate distance to reported epicenters.</p><div class="form-row"><label>Warning threshold (g)<input id="settingWarn" type="number" step=".01" min="0" required></label><label>Critical threshold (g)<input id="settingCrit" type="number" step=".01" min="0" required></label></div><p class="muted small">Experimental prototype thresholds; not official earthquake intensity classifications.</p></article>
+<article class="card"><h3>Notifications</h3><label class="switchline">In-app notifications <input id="notifyOn" type="checkbox" checked></label><p class="muted small">External SMS or messaging is not configured by this web app.</p></article><button class="btn primary" type="submit">Save settings</button></form></section>
+</div></div>
+<dialog id="contactDialog"><form id="contactForm" method="dialog"><div class="card-head"><h3>Add emergency contact</h3><button class="close" value="cancel">×</button></div><label>Full name<input id="contactName" required></label><label>Organization<input id="contactOrg" required></label><label>Role<input id="contactRole" required></label><label>Phone number<input id="contactPhone" required></label><label>Email address<input id="contactEmail" type="email" required></label><div class="dialog-actions"><button value="cancel" class="btn">Cancel</button><button class="btn primary" value="default">Save contact</button></div></form></dialog>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script type="module" src="app.js"></script>
+</body></html>
